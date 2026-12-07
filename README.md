@@ -70,10 +70,21 @@ Logging time through the Redmine web UI takes a lot of clicks: open the issue, c
 ## Requirements
 
 - **Windows 10 or 11**
-- **[.NET 10 SDK](https://dotnet.microsoft.com/download)** to build. To only run a published build, the .NET 10 Desktop Runtime is enough.
+- Nothing else, if you use the self-contained download. Otherwise, the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) to run the small build, or the .NET 10 SDK to build from source.
 - A Redmine server with the **REST API enabled** (*Administration → Settings → API → Enable REST web service*), and your personal **API access key**.
 
 ## Getting started
+
+### Download (easiest)
+
+Get the latest version from the **[Releases page](https://github.com/dimuthun/redmine-time-logger/releases/latest)**:
+
+| File | Use it if… |
+|---|---|
+| `RedmineTimeLogger-vX.Y.Z-win-x64.zip` | you just want it to run. Self-contained, so nothing else needs to be installed (~57 MB). |
+| `RedmineTimeLogger-vX.Y.Z-win-x64-framework-dependent.zip` | you already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (~0.2 MB). |
+
+Unzip it anywhere and run `RedmineTimeLogger.exe`. The exe isn't code-signed, so Windows SmartScreen may warn you on first launch. Click **More info → Run anyway**. You can check a download against `SHA256SUMS.txt` with `Get-FileHash <file>.zip`.
 
 ### Run from source
 

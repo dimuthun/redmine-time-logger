@@ -17,6 +17,10 @@ public partial class SettingsView : UserControl
         UrlBox.Text = s.BaseUrl;
         ApiKeyBox.Password = s.GetApiKey();
         OnlyMyProjectsCheck.IsChecked = s.OnlyMyProjects;
+        var version = typeof(SettingsView).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion;
+        VersionRun.Text = version is null ? "" : $"  v{version}";
         AppState.Connected += OnConnected;
     }
 

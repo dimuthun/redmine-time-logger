@@ -56,6 +56,7 @@
                         <TextBlock FontSize="15">
                             <Run Text="Redmine" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
                             <Run Text="Time Logger" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <Run x:Name="VersionRun" FontSize="12" Foreground="{StaticResource TextFaintBrush}"/>
                         </TextBlock>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
                                    Text="A faster way to log, review and bulk-import your Redmine time entries."/>

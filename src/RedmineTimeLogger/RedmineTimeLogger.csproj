@@ -8,6 +8,12 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Product>Redmine Time Logger</Product>
+    <Version>1.0.0</Version>
+    <Authors>Dimuthu Nawarathna</Authors>
+    <Description>Log, review and bulk-import Redmine time entries.</Description>
+    <RepositoryUrl>https://github.com/dimuthun/redmine-time-logger</RepositoryUrl>
+    <!-- don't append the git commit hash to the displayed version -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
