@@ -1,0 +1,69 @@
+<UserControl x:Class="RedmineTimeLogger.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" Width="620" HorizontalAlignment="Left">
+
+            <!-- ===== Connection ===== -->
+            <Border Style="{StaticResource Card}" Padding="24,20">
+                <StackPanel>
+                    <TextBlock Text="Redmine connection" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"
+                               Text="The app talks to your Redmine through its REST API, using your personal API key."/>
+
+                    <TextBlock Text="REDMINE URL" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="UrlBox" ToolTip="e.g. https://redmine.example.com"/>
+
+                    <TextBlock Text="API ACCESS KEY" Style="{StaticResource FieldLabel}"/>
+                    <PasswordBox x:Name="ApiKeyBox"/>
+
+                    <Border Background="{StaticResource InfoSoftBrush}" CornerRadius="6" Padding="12,9" Margin="0,10,0,0">
+                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource TextSecondaryBrush}">
+                            <Run Text="Where to find it:" FontWeight="SemiBold"/>
+                            <Run Text="in Redmine, open My account, then API access key, then Show. An administrator must enable the REST API (Administration → Settings → API). The key is encrypted for your Windows user account."/>
+                        </TextBlock>
+                    </Border>
+
+                    <CheckBox x:Name="OnlyMyProjectsCheck" Margin="0,16,0,0" Content="Only show projects I'm a member of"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                        <Button x:Name="ConnectButton" Content="Save &amp; Connect" Style="{StaticResource PrimaryButton}" Padding="18,7" Click="Connect_Click"/>
+                    </StackPanel>
+                    <Border x:Name="ConnectResultBorder" CornerRadius="6" Padding="12,9" Margin="0,14,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="ConnectResult" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Defaults ===== -->
+            <Border Style="{StaticResource Card}" Padding="24,20" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Defaults" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="DEFAULT ACTIVITY" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="DefaultActivityCombo" DisplayMemberPath="Name" IsEnabled="False" Width="300" HorizontalAlignment="Left"
+                              SelectionChanged="DefaultActivityCombo_SelectionChanged"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                               Text="Used for new entries, and for CSV rows that leave the Activity column empty. Available after connecting."/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== About ===== -->
+            <Border Style="{StaticResource Card}" Padding="24,18" Margin="0,14,0,0">
+                <DockPanel>
+                    <Image DockPanel.Dock="Left" Source="{StaticResource RedmineLogo}" Width="48" Height="48" Margin="0,0,16,0"
+                           VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel>
+                        <TextBlock FontSize="15">
+                            <Run Text="Redmine" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            <Run Text="Time Logger" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                   Text="A faster way to log, review and bulk-import your Redmine time entries."/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="11" Foreground="{StaticResource TextFaintBrush}"
+                                   Text="Redmine logo © 2009 Martin Herr, licensed under CC BY-SA 2.5 (creativecommons.org/licenses/by-sa/2.5). This app is not affiliated with the Redmine project."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

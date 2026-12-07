@@ -1,0 +1,143 @@
+<UserControl x:Class="RedmineTimeLogger.Views.CsvImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== File + actions ===== -->
+        <Border Grid.Row="0" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,20,0">
+                    <TextBlock Text="Import a month of time entries" Style="{StaticResource PageTitle}"/>
+                    <TextBlock x:Name="FileText" Text="No file loaded" Margin="0,4,0,0" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0">
+                        <Run Text="Columns:" FontWeight="SemiBold"/>
+                        <Run Text="Date, Issue, Project, Hours, Activity, Comment."/>
+                        <Run Text="Each row needs an Issue or a Project (identifier, name or id). Use dates like 2026-12-01 and hours like 1.5, 1:30 or 90m. An empty Activity uses the default."/>
+                        <LineBreak/>
+                        <Run Text="You can edit cells, then click Re-validate. Untick a row to skip it."/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Save template…" Click="Template_Click"/>
+                        <Button x:Name="OpenButton" Content="Open CSV…" Style="{StaticResource PrimaryButton}" Click="Open_Click" Margin="0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Rows ===== -->
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <!-- action bar -->
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="SkipDuplicatesCheck" IsChecked="True" VerticalAlignment="Center" Margin="0,0,16,0"
+                                  Content="Skip rows already logged"/>
+                        <Button x:Name="ValidateButton" Content="Re-validate" Click="Validate_Click" ToolTip="Check again after editing cells"/>
+                        <Button x:Name="CancelButton" Content="Cancel" IsEnabled="False" Click="Cancel_Click"/>
+                        <Button x:Name="ImportButton" Content="Import to Redmine" Style="{StaticResource PrimaryButton}" Click="Import_Click" Margin="0"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <ProgressBar x:Name="Progress" Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <DataGrid x:Name="RowsGrid" IsReadOnly="False" SelectionMode="Extended" SelectionUnit="FullRow">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Setter Property="ToolTip" Value="{Binding Message}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="Error">
+                                    <Setter Property="Background" Value="#FFF6F6"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                    <Setter Property="Background" Value="#FFF6F6"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Duplicate">
+                                    <Setter Property="Background" Value="#FFFCF0"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Imported">
+                                    <Setter Property="Background" Value="#F4FBF6"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Include}" Value="False">
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                </DataTrigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="38" SortMemberPath="Include">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Include, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Line" Binding="{Binding LineNumber}" IsReadOnly="True" Width="50" Foreground="{StaticResource TextFaintBrush}"/>
+                        <DataGridTemplateColumn Header="Status" Width="128" IsReadOnly="True" SortMemberPath="Status">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Pill" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left"
+                                            Background="{StaticResource InfoSoftBrush}">
+                                        <TextBlock x:Name="PillText" FontSize="11.5" FontWeight="SemiBold" Text="Pending"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="Valid">
+                                            <Setter TargetName="PillText" Property="Text" Value="Ready"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource InfoSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="#1D4ED8"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Error">
+                                            <Setter TargetName="PillText" Property="Text" Value="Error"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Duplicate">
+                                            <Setter TargetName="PillText" Property="Text" Value="Already logged"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource WarningSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Imported">
+                                            <Setter TargetName="PillText" Property="Text" Value="Imported"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                            <Setter TargetName="PillText" Property="Text" Value="Failed"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource DangerBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="White"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Date" Binding="{Binding DateText}" Width="95"/>
+                        <DataGridTextColumn Header="Issue" Binding="{Binding IssueText}" Width="70"/>
+                        <DataGridTextColumn Header="Project" Binding="{Binding ProjectText}" Width="130"/>
+                        <DataGridTextColumn Header="Hours" Binding="{Binding HoursText}" Width="60"/>
+                        <DataGridTextColumn Header="Activity" Binding="{Binding ActivityText}" Width="110"/>
+                        <DataGridTextColumn Header="Comment" Binding="{Binding Comment}" Width="2*"/>
+                        <DataGridTextColumn Header="Message" Binding="{Binding Message}" IsReadOnly="True" Width="1.5*"
+                                            Foreground="{StaticResource TextMutedBrush}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
