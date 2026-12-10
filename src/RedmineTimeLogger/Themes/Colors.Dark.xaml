@@ -1,0 +1,50 @@
+<!-- Dark palette. Keys must match Colors.Light.xaml; ThemeManager swaps the two at runtime. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Accent (Redmine red, lifted for contrast on dark surfaces) -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#E0484F"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#EA5E64"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#C73A41"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#41242A"/>
+    <SolidColorBrush x:Key="AccentSofterBrush" Color="#2F1D21"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+
+    <!-- Surfaces and borders -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#131518"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1F23"/>
+    <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#22262B"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#2A2F35"/>
+    <SolidColorBrush x:Key="PressedBrush" Color="#343A41"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#2C3137"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#3E454D"/>
+    <SolidColorBrush x:Key="BorderHoverBrush" Color="#5C646E"/>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextBrush" Color="#E7E9EC"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B6BCC4"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8E959E"/>
+    <SolidColorBrush x:Key="TextFaintBrush" Color="#666D76"/>
+
+    <!-- Status -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE80"/>
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#163020"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24"/>
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#33290E"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#F87171"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#3B1E21"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#93B4F5"/>
+    <SolidColorBrush x:Key="InfoSoftBrush" Color="#1F2634"/>
+
+    <!-- Tables, tints and controls -->
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#252A30"/>
+    <SolidColorBrush x:Key="GridLineBrush" Color="#2A2E34"/>
+    <SolidColorBrush x:Key="RowErrorBrush" Color="#2A1D20"/>
+    <SolidColorBrush x:Key="RowWarningBrush" Color="#2A2619"/>
+    <SolidColorBrush x:Key="RowSuccessBrush" Color="#18261D"/>
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#2E3339"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#3E454D"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#59616B"/>
+    <SolidColorBrush x:Key="ScrollThumbDragBrush" Color="#707882"/>
+    <SolidColorBrush x:Key="ToolTipBackgroundBrush" Color="#E7E9EC"/>
+    <SolidColorBrush x:Key="ToolTipForegroundBrush" Color="#131518"/>
+</ResourceDictionary>

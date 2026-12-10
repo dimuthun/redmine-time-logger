@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
 using RedmineTimeLogger.Models;
 using RedmineTimeLogger.Services;
@@ -176,7 +177,7 @@ public partial class EntriesView : UserControl
         DaysLoggedText.Text = daysLogged.ToString();
         AverageText.Text = daysLogged > 0 ? $"{total / daysLogged:0.#} h" : "–";
         MissingText.Text = missing.ToString();
-        MissingText.Foreground = (System.Windows.Media.Brush)FindResource(missing > 0 ? "DangerBrush" : "SuccessBrush");
+        MissingText.SetResourceReference(TextBlock.ForegroundProperty, missing > 0 ? "DangerBrush" : "SuccessBrush");
     }
 
     private void SummaryGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -220,30 +221,34 @@ public partial class EntriesView : UserControl
         }
     }
 
+    private void Edit_Click(object sender, RoutedEventArgs e) => EditSelected();
+
+    private void EditSelected()
+    {
+        var selected = DetailGrid.SelectedItems.Cast<TimeEntry>().ToList();
+        if (selected.Count != 1) { Ui.Error("Select a single entry to edit.", "Edit"); return; }
+        EntryActions.Edit(selected[0], this); // on success, EntriesChanged reloads this view
+    }
+
+    private void DetailGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        // only react to double-clicks on a row, not on headers or the scrollbar
+        if (ItemsControl.ContainerFromElement(DetailGrid, e.OriginalSource as DependencyObject) is DataGridRow { Item: TimeEntry entry })
+            EntryActions.Edit(entry, this);
+    }
+
+    private void DetailGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete) { e.Handled = true; Delete_Click(sender, e); }
+        else if (e.Key is Key.Enter or Key.F2) { e.Handled = true; EditSelected(); }
+    }
+
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
         var selected = DetailGrid.SelectedItems.Cast<TimeEntry>().ToList();
-        if (selected.Count == 0) { Ui.Error("Select one or more entries in the right-hand list first.", "Delete"); return; }
-        if (!Ui.Confirm($"Delete {selected.Count} time entr{(selected.Count == 1 ? "y" : "ies")} ({selected.Sum(x => x.Hours):0.##} h) from Redmine?\n\nThis cannot be undone.", "Delete time entries"))
-            return;
-
         DeleteButton.IsEnabled = false;
-        var failed = new List<string>();
-        try
-        {
-            foreach (var entry in selected)
-            {
-                try { await AppState.Client!.DeleteTimeEntryAsync(entry.Id); }
-                catch (Exception ex) { failed.Add($"#{entry.Id}: {ex.Message}"); }
-            }
-        }
-        finally
-        {
-            DeleteButton.IsEnabled = true;
-            AppState.NotifyEntriesChanged(); // reloads this view and the Log Time tab
-        }
-        if (failed.Count > 0) Ui.Error("Some entries could not be deleted:\n" + string.Join("\n", failed), "Delete");
-        else AppState.SetStatus($"Deleted {selected.Count} entr{(selected.Count == 1 ? "y" : "ies")}");
+        try { await EntryActions.DeleteAsync(selected); } // on success, EntriesChanged reloads this view
+        finally { DeleteButton.IsEnabled = true; }
     }
 
     private static bool IsWeekend(DateOnly d) => d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;

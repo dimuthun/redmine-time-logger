@@ -1,4 +1,4 @@
-<UserControl x:Class="RedmineTimeLogger.Views.EntriesView"
+﻿<UserControl x:Class="RedmineTimeLogger.Views.EntriesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="20">
@@ -33,7 +33,7 @@
                             VerticalAlignment="Bottom" Click="Load_Click"/>
                 </WrapPanel>
                 <WrapPanel Margin="0,12,0,0">
-                    <TextBlock Text="Quick range" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Text="Quick range" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
                     <Button Content="Today" Tag="today" Click="Preset_Click" Style="{StaticResource ChipButton}"/>
                     <Button Content="Yesterday" Tag="yesterday" Click="Preset_Click" Style="{StaticResource ChipButton}"/>
                     <Button Content="This week" Tag="thisweek" Click="Preset_Click" Style="{StaticResource ChipButton}"/>
@@ -49,7 +49,7 @@
             <Border Style="{StaticResource StatTile}">
                 <StackPanel>
                     <TextBlock Text="Total hours" Style="{StaticResource StatLabel}"/>
-                    <TextBlock x:Name="TotalHoursText" Text="–" Style="{StaticResource StatValue}" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock x:Name="TotalHoursText" Text="–" Style="{StaticResource StatValue}" Foreground="{DynamicResource AccentBrush}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource StatTile}">
@@ -97,16 +97,16 @@
                             <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsWeekend}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
-                                        <Setter Property="Background" Value="{StaticResource SubtleSurfaceBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}"/>
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
-                                        <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                         <Setter Property="ToolTip" Value="Weekday with no time logged"/>
                                     </DataTrigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
@@ -128,14 +128,23 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Show all" Click="ShowAll_Click"/>
                             <Button Content="Export CSV…" Click="Export_Click" ToolTip="Export the shown entries in the CSV import format"/>
-                            <Button x:Name="DeleteButton" Content="Delete selected" Style="{StaticResource DangerButton}" Click="Delete_Click" Margin="0"/>
+                            <Button x:Name="EditButton" Content="Edit…" Click="Edit_Click" ToolTip="Edit the selected entry (Enter or F2)"/>
+                            <Button x:Name="DeleteButton" Content="Delete selected" Style="{StaticResource DangerButton}" Click="Delete_Click" Margin="0" ToolTip="Delete the selected entries (Del)"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="DetailHeader" Text="Entries" Style="{StaticResource CardTitle}" Margin="0"/>
-                            <TextBlock Text="Ctrl+click or Shift+click to select several entries." Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                            <TextBlock Text="Double-click an entry to edit it, or right-click for more options. Ctrl+click or Shift+click to select several." Style="{StaticResource Hint}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </DockPanel>
-                    <DataGrid x:Name="DetailGrid" IsReadOnly="True">
+                    <DataGrid x:Name="DetailGrid" IsReadOnly="True" MouseDoubleClick="DetailGrid_MouseDoubleClick"
+                              PreviewKeyDown="DetailGrid_PreviewKeyDown">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Edit…" InputGestureText="Enter" Click="Edit_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Delete" InputGestureText="Del" Style="{StaticResource DangerMenuItem}" Click="Delete_Click"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Date" Binding="{Binding SpentOn, StringFormat='ddd dd MMM yyyy'}" Width="128"/>
                             <DataGridTextColumn Header="Project" Binding="{Binding Project.Name}" Width="150"/>

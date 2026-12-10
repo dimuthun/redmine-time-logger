@@ -1,4 +1,4 @@
-<UserControl x:Class="RedmineTimeLogger.Views.SettingsView"
+﻿<UserControl x:Class="RedmineTimeLogger.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -17,8 +17,8 @@
                     <TextBlock Text="API ACCESS KEY" Style="{StaticResource FieldLabel}"/>
                     <PasswordBox x:Name="ApiKeyBox"/>
 
-                    <Border Background="{StaticResource InfoSoftBrush}" CornerRadius="6" Padding="12,9" Margin="0,10,0,0">
-                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource TextSecondaryBrush}">
+                    <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="6" Padding="12,9" Margin="0,10,0,0">
+                        <TextBlock Style="{StaticResource Hint}" Foreground="{DynamicResource TextSecondaryBrush}">
                             <Run Text="Where to find it:" FontWeight="SemiBold"/>
                             <Run Text="in Redmine, open My account, then API access key, then Show. An administrator must enable the REST API (Administration → Settings → API). The key is encrypted for your Windows user account."/>
                         </TextBlock>
@@ -54,13 +54,13 @@
                            VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel>
                         <TextBlock FontSize="15">
-                            <Run Text="Redmine" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
-                            <Run Text="Time Logger" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <Run x:Name="VersionRun" FontSize="12" Foreground="{StaticResource TextFaintBrush}"/>
+                            <Run Text="Redmine" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <Run Text="Time Logger" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Run x:Name="VersionRun" FontSize="12" Foreground="{DynamicResource TextFaintBrush}"/>
                         </TextBlock>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
                                    Text="A faster way to log, review and bulk-import your Redmine time entries."/>
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="11" Foreground="{StaticResource TextFaintBrush}"
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
                                    Text="Redmine logo © 2009 Martin Herr, licensed under CC BY-SA 2.5 (creativecommons.org/licenses/by-sa/2.5). This app is not affiliated with the Redmine project."/>
                     </StackPanel>
                 </DockPanel>

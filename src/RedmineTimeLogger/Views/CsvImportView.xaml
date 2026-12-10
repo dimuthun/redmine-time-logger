@@ -1,4 +1,4 @@
-<UserControl x:Class="RedmineTimeLogger.Views.CsvImportView"
+﻿<UserControl x:Class="RedmineTimeLogger.Views.CsvImportView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="20">
@@ -18,7 +18,7 @@
                 <StackPanel Margin="0,0,20,0">
                     <TextBlock Text="Import a month of time entries" Style="{StaticResource PageTitle}"/>
                     <TextBlock x:Name="FileText" Text="No file loaded" Margin="0,4,0,0" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0">
                         <Run Text="Columns:" FontWeight="SemiBold"/>
                         <Run Text="Date, Issue, Project, Hours, Activity, Comment."/>
@@ -60,22 +60,22 @@
                             <Setter Property="ToolTip" Value="{Binding Message}"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Status}" Value="Error">
-                                    <Setter Property="Background" Value="#FFF6F6"/>
+                                    <Setter Property="Background" Value="{DynamicResource RowErrorBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Status}" Value="Failed">
-                                    <Setter Property="Background" Value="#FFF6F6"/>
+                                    <Setter Property="Background" Value="{DynamicResource RowErrorBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Status}" Value="Duplicate">
-                                    <Setter Property="Background" Value="#FFFCF0"/>
+                                    <Setter Property="Background" Value="{DynamicResource RowWarningBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Status}" Value="Imported">
-                                    <Setter Property="Background" Value="#F4FBF6"/>
+                                    <Setter Property="Background" Value="{DynamicResource RowSuccessBrush}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Include}" Value="False">
                                     <Setter Property="Opacity" Value="0.5"/>
                                 </DataTrigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -88,40 +88,40 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Line" Binding="{Binding LineNumber}" IsReadOnly="True" Width="50" Foreground="{StaticResource TextFaintBrush}"/>
+                        <DataGridTextColumn Header="Line" Binding="{Binding LineNumber}" IsReadOnly="True" Width="50" Foreground="{DynamicResource TextFaintBrush}"/>
                         <DataGridTemplateColumn Header="Status" Width="128" IsReadOnly="True" SortMemberPath="Status">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border x:Name="Pill" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left"
-                                            Background="{StaticResource InfoSoftBrush}">
+                                            Background="{DynamicResource InfoSoftBrush}">
                                         <TextBlock x:Name="PillText" FontSize="11.5" FontWeight="SemiBold" Text="Pending"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </Border>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding Status}" Value="Valid">
                                             <Setter TargetName="PillText" Property="Text" Value="Ready"/>
-                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource InfoSoftBrush}"/>
-                                            <Setter TargetName="PillText" Property="Foreground" Value="#1D4ED8"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource InfoSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource InfoBrush}"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Error">
                                             <Setter TargetName="PillText" Property="Text" Value="Error"/>
-                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource DangerSoftBrush}"/>
-                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Duplicate">
                                             <Setter TargetName="PillText" Property="Text" Value="Already logged"/>
-                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource WarningSoftBrush}"/>
-                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Imported">
                                             <Setter TargetName="PillText" Property="Text" Value="Imported"/>
-                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
-                                            <Setter TargetName="PillText" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Status}" Value="Failed">
                                             <Setter TargetName="PillText" Property="Text" Value="Failed"/>
-                                            <Setter TargetName="Pill" Property="Background" Value="{StaticResource DangerBrush}"/>
-                                            <Setter TargetName="PillText" Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                            <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource SurfaceBrush}"/>
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -134,7 +134,7 @@
                         <DataGridTextColumn Header="Activity" Binding="{Binding ActivityText}" Width="110"/>
                         <DataGridTextColumn Header="Comment" Binding="{Binding Comment}" Width="2*"/>
                         <DataGridTextColumn Header="Message" Binding="{Binding Message}" IsReadOnly="True" Width="1.5*"
-                                            Foreground="{StaticResource TextMutedBrush}"/>
+                                            Foreground="{DynamicResource TextMutedBrush}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

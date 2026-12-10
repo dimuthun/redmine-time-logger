@@ -17,6 +17,8 @@ public class AppSettings
     public int? LastProjectId { get; set; }
     public bool OnlyMyProjects { get; set; } = true;
     public bool OnlyMyIssues { get; set; } = true;
+    /// <summary>"Light" or "Dark"; null until the user picks one (then Windows' app theme is used).</summary>
+    public string? Theme { get; set; }
 
     [JsonIgnore]
     public bool IsConfigured => !string.IsNullOrWhiteSpace(BaseUrl) && !string.IsNullOrEmpty(ProtectedApiKey);

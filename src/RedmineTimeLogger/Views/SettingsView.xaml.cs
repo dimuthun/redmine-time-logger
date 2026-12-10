@@ -39,8 +39,8 @@ public partial class SettingsView : UserControl
     private void ShowResult(string text, string fgKey, string bgKey)
     {
         ConnectResult.Text = text;
-        ConnectResult.Foreground = (Brush)FindResource(fgKey);
-        ConnectResultBorder.Background = (Brush)FindResource(bgKey);
+        ConnectResult.SetResourceReference(TextBlock.ForegroundProperty, fgKey);
+        ConnectResultBorder.SetResourceReference(Border.BackgroundProperty, bgKey);
         ConnectResultBorder.Visibility = Visibility.Visible;
     }
 

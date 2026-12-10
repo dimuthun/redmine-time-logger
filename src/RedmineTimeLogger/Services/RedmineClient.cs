@@ -87,10 +87,108 @@ public sealed class RedmineClient : IDisposable
     {
         using var content = JsonContent.Create(new { time_entry = entry }, options: JsonOptions);
         using var resp = await _http.PostAsync("time_entries.json", content, ct);
-        await EnsureSuccessAsync(resp, ct);
-        await using var stream = await resp.Content.ReadAsStreamAsync(ct);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-        return doc.RootElement.GetProperty("time_entry").Deserialize<TimeEntry>(JsonOptions)!;
+        if (!resp.IsSuccessStatusCode) await EnsureSuccessAsync(resp, ct); // throws with Redmine's error message
+
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        if (TryReadTimeEntry(body) is { } created) return created;
+
+        // Standard Redmine answers 201 with {"time_entry": ...}. Some setups (e.g. timesheet plugins such as
+        // redmine_wktime) answer with a redirect, which HttpClient follows as a GET, or a different body.
+        // The entry may still have been saved, so look it up rather than guess success or failure.
+        if (await FindJustCreatedAsync(entry, ct) is { } found) return found;
+
+        var redirected = resp.RequestMessage?.Method != HttpMethod.Post;
+        var shape = DescribeBody(body);
+        throw new RedmineException(
+            $"Redmine replied {(int)resp.StatusCode} {resp.ReasonPhrase}" +
+            (redirected ? $" after redirecting to {resp.RequestMessage?.RequestUri}" : "") +
+            " without the new entry, and the entry could not be found afterwards. Check My Entries before trying again." +
+            (shape is null ? "" : $" (reply: {shape})"));
+    }
+
+    private static TimeEntry? TryReadTimeEntry(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("time_entry", out var te)
+                ? te.Deserialize<TimeEntry>(JsonOptions)
+                : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>Finds the newest of today's entries matching what was just posted (same day, task, hours, comment).</summary>
+    private async Task<TimeEntry?> FindJustCreatedAsync(NewTimeEntry e, CancellationToken ct)
+    {
+        var recentCutoff = DateTime.UtcNow.AddMinutes(-30); // generous, to tolerate server clock skew
+        var entries = await GetMyTimeEntriesAsync(e.SpentOn, e.SpentOn, null, ct);
+        return entries
+            .Where(x => Math.Abs(x.Hours - e.Hours) < 0.01
+                        && (e.IssueId != null ? x.Issue?.Id == e.IssueId : x.Issue == null && x.Project.Id == e.ProjectId)
+                        && string.Equals((x.Comments ?? "").Trim(), (e.Comments ?? "").Trim(), StringComparison.Ordinal)
+                        && (x.CreatedOn is not DateTime c || c.ToUniversalTime() >= recentCutoff))
+            .OrderByDescending(x => x.Id)
+            .FirstOrDefault();
+    }
+
+    /// <summary>Short, data-free description of a reply body for error messages.</summary>
+    private static string? DescribeBody(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return "empty";
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.ValueKind == JsonValueKind.Object
+                ? "JSON with " + string.Join(", ", doc.RootElement.EnumerateObject().Select(p => p.Name))
+                : $"JSON {doc.RootElement.ValueKind}";
+        }
+        catch (JsonException)
+        {
+            return body.TrimStart().StartsWith('<') ? "HTML page" : "not JSON";
+        }
+    }
+
+    public async Task<TimeEntry> GetTimeEntryAsync(int id, CancellationToken ct = default)
+    {
+        using var doc = await GetJsonAsync($"time_entries/{id}.json", ct);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("time_entry", out var te))
+            throw new RedmineException($"Redmine returned an unexpected reply for time entry #{id} ({DescribeBody(doc.RootElement.GetRawText())}).");
+        return te.Deserialize<TimeEntry>(JsonOptions)!;
+    }
+
+    /// <summary>
+    /// Updates an entry (PUT), then reads it back to confirm the change really applied. Some setups accept the
+    /// request but leave the entry unchanged, e.g. when a timesheet plugin locks it.
+    /// </summary>
+    public async Task<TimeEntry> UpdateTimeEntryAsync(int id, NewTimeEntry e, CancellationToken ct = default)
+    {
+        var fields = new Dictionary<string, object?>
+        {
+            ["spent_on"] = e.SpentOn.ToString("yyyy-MM-dd"),
+            ["hours"] = e.Hours,
+            ["activity_id"] = e.ActivityId,
+            ["comments"] = e.Comments ?? "",
+            ["issue_id"] = e.IssueId is int issueId ? issueId : "", // "" removes the issue link
+        };
+        if (e.IssueId is null) fields["project_id"] = e.ProjectId;
+
+        using var content = JsonContent.Create(new Dictionary<string, object?> { ["time_entry"] = fields }, options: JsonOptions);
+        using var resp = await _http.PutAsync($"time_entries/{id}.json", content, ct);
+        if (!resp.IsSuccessStatusCode) await EnsureSuccessAsync(resp, ct); // throws with Redmine's error message
+
+        var updated = await GetTimeEntryAsync(id, ct);
+        var applied = updated.SpentOn == e.SpentOn
+                      && Math.Abs(updated.Hours - e.Hours) < 0.01
+                      && updated.Activity.Id == e.ActivityId
+                      && updated.Issue?.Id == e.IssueId
+                      && (e.IssueId != null || updated.Project.Id == e.ProjectId)
+                      && string.Equals((updated.Comments ?? "").Trim(), (e.Comments ?? "").Trim(), StringComparison.Ordinal);
+        if (!applied)
+            throw new RedmineException(
+                "Redmine accepted the request, but the entry wasn't changed. It may be locked (for example, part of a submitted timesheet), " +
+                "or you may not be allowed to edit it. Reload My Entries to see its current values.");
+        return updated;
     }
 
     public async Task DeleteTimeEntryAsync(int id, CancellationToken ct = default)

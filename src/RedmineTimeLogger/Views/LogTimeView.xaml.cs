@@ -143,9 +143,35 @@ public partial class LogTimeView : UserControl
 
     private void DayGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (DayGrid.SelectedItem is not TimeEntry t) return;
+        if (ItemsControl.ContainerFromElement(DayGrid, e.OriginalSource as DependencyObject) is DataGridRow { Item: TimeEntry t })
+            CopyIntoForm(t);
+    }
+
+    private void CopyIntoForm(TimeEntry t)
+    {
         FillFrom(t.Issue?.Id, t.Issue?.Name ?? "", t.Project.Id, t.Project.Name, t.Activity.Id);
         CommentBox.Text = t.Comments ?? "";
+    }
+
+    private void DayCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (DayGrid.SelectedItem is TimeEntry t) CopyIntoForm(t);
+    }
+
+    private void DayEdit_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = DayGrid.SelectedItems.Cast<TimeEntry>().ToList();
+        if (selected.Count != 1) { Ui.Error("Select a single entry in the day list to edit.", "Edit"); return; }
+        EntryActions.Edit(selected[0], this); // on success, EntriesChanged refreshes the day list
+    }
+
+    private async void DayDelete_Click(object sender, RoutedEventArgs e) =>
+        await EntryActions.DeleteAsync(DayGrid.SelectedItems.Cast<TimeEntry>().ToList());
+
+    private void DayGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete) { e.Handled = true; DayDelete_Click(sender, e); }
+        else if (e.Key is Key.Enter or Key.F2) { e.Handled = true; DayEdit_Click(sender, e); }
     }
 
     // ---------- Date / hours helpers ----------
@@ -252,8 +278,8 @@ public partial class LogTimeView : UserControl
             Tone.Warning => ("WarningBrush", "WarningSoftBrush"),
             _ => ("DangerBrush", "DangerSoftBrush"),
         };
-        LogResult.Foreground = (Brush)FindResource(fg);
-        LogResultBorder.Background = (Brush)FindResource(bg);
+        LogResult.SetResourceReference(TextBlock.ForegroundProperty, fg);
+        LogResultBorder.SetResourceReference(Border.BackgroundProperty, bg);
         LogResult.Text = text;
         LogResultBorder.Visibility = Visibility.Visible;
     }
@@ -280,7 +306,7 @@ public partial class LogTimeView : UserControl
             DayGrid.ItemsSource = entries;
             DayTotalRun.Text = _dayTotal.ToString("0.##");
             DayProgress.Value = Math.Min(_dayTotal, WorkdayHours);
-            DayProgress.Foreground = (Brush)FindResource(_dayTotal >= WorkdayHours ? "SuccessBrush" : "AccentBrush");
+            DayProgress.SetResourceReference(ForegroundProperty, _dayTotal >= WorkdayHours ? "SuccessBrush" : "AccentBrush");
         }
         catch (Exception ex)
         {

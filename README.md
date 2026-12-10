@@ -51,7 +51,12 @@ Logging time through the Redmine web UI takes a lot of clicks: open the issue, c
 - Group by **Day**, **Project**, **Task** or **Project + Day**.
 - Summary tiles show total hours, entries, days logged, weekdays not logged and the average per day.
 - **Weekdays with nothing logged are shown in red**, so gaps are easy to spot before month end.
-- Delete entries, or export them to a CSV file that can be imported again.
+- **Edit** an entry's date, task, hours, activity or comment, or **delete** entries. Double-click, right-click, or use **Enter**/**F2** and **Del**.
+- Export entries to a CSV file that can be imported again.
+
+**Light and dark themes**
+- Switch with the ☀/☾ button in the top-right corner. The whole app, including the Windows title bar, changes instantly.
+- Your choice is remembered. Until you pick one, the app follows your Windows *app mode* setting.
 
 **Bulk import from CSV**
 - Import a whole month in one go.
@@ -133,6 +138,7 @@ From then on, the app connects automatically when it starts.
 Tips:
 - Double-click a row under **Recent tasks** to fill in its project, task and activity.
 - Double-click an entry in the day panel to copy it, including its comment, for example to log the same work on another day.
+- To fix a mistake, select an entry in the day panel and click **Edit…** or **Delete**. You can also right-click it, or press **Enter** or **Del**.
 - The day panel and recent tasks refresh by themselves after every log or delete.
 
 ### My Entries
@@ -140,7 +146,9 @@ Tips:
 1. Choose a range (or a **Quick range** button), an optional project, and how to group the results.
 2. The **Summary** list on the left shows each group's hours. Select one or more rows to filter the entries on the right.
 3. Under **Day** grouping, every day in the range is listed. Weekends are greyed out, and **weekdays with nothing logged are red**.
-4. Select entries (Ctrl+click or Shift+click for several), then **Delete selected**, or use **Export CSV…** to save what's shown.
+4. **Edit** an entry by double-clicking it, pressing **Enter**/**F2**, clicking **Edit…**, or right-clicking → **Edit…**. You can change the date, task (or project-only), hours, activity and comment. After saving, the app reads the entry back from Redmine to confirm the change applied.
+5. **Delete** by selecting entries (Ctrl+click or Shift+click for several), then pressing **Del** or clicking **Delete selected**. You'll be asked to confirm.
+6. Use **Export CSV…** to save the entries currently shown.
 
 > **Tip:** export last month, adjust the dates and hours in Excel, then import it as a starting point for this month.
 
@@ -170,6 +178,7 @@ Tips:
 | API access key | Your personal key. It is stored encrypted (see [Security and privacy](#security-and-privacy)). |
 | Only show projects I'm a member of | Hides public projects you don't work on. If you have no memberships (some admin accounts), all projects are shown. |
 | Default activity | Used for new entries, and for CSV rows with an empty Activity column. If unset, Redmine's own default activity is used. |
+| Theme | Not on this page: use the ☀/☾ button in the top-right corner of the window. Saved automatically. |
 
 ## CSV format
 
@@ -216,6 +225,7 @@ The app uses the standard [Redmine REST API](https://www.redmine.org/projects/re
 | Issue subjects for display | `GET /issues.json?issue_id=1,2,3&status_id=*` |
 | Your time entries | `GET /time_entries.json?user_id=me&from=…&to=…` |
 | Log time | `POST /time_entries.json` |
+| Edit an entry (then read it back to confirm) | `PUT /time_entries/{id}.json`, `GET /time_entries/{id}.json` |
 | Delete an entry | `DELETE /time_entries/{id}.json` |
 
 Lists are fetched page by page (100 items per request). When an issue is given, only `issue_id` is sent and Redmine works out the project from the issue.
@@ -234,7 +244,10 @@ src/RedmineTimeLogger/
 │   ├── CsvService.cs      CSV reading, checking, duplicate detection, export
 │   ├── Parsers.cs         hours / date / issue-number parsing
 │   └── Settings.cs        settings file and DPAPI key encryption
-├── Themes/Theme.xaml    colours and control styles
+├── Themes/
+│   ├── Colors.Light.xaml  light palette ┐ same keys, swapped at runtime
+│   ├── Colors.Dark.xaml   dark palette  ┘ by Services/ThemeManager.cs
+│   └── Theme.xaml         control styles (all brushes via DynamicResource)
 ├── Views/               the four tabs (Log Time, My Entries, CSV Import, Settings)
 └── MainWindow.xaml      header, navigation, status bar
 ```
@@ -248,6 +261,7 @@ Set the environment variable `REDMINE_TIME_LOGGER_SETTINGS_DIR` to point the app
 | **Unauthorized (401)** | The API key is wrong, or the REST API is disabled. Ask an admin to enable it (*Administration → Settings → API*). |
 | **"Returned an HTML page instead of JSON"** | The URL points to a login page or proxy, not to Redmine itself. Use the address you see in the browser when Redmine is open, for example `https://example.com/redmine`. |
 | **Forbidden (403) when logging** | You lack the *Log spent time* permission on that project, or the issue is closed or locked. |
+| **"The entry wasn't changed" after editing** | Redmine accepted the request but kept the old values. The entry is usually locked, for example because it's part of a submitted or approved timesheet, or your role can't edit it. |
 | **"Activity is not included in the list"** | That activity is disabled for the project. Pick another one. |
 | **An issue is missing from the Task list** | The list shows open issues only. Untick *Assigned to me*, or simply type the issue number. |
 | **SSL / certificate error** | Your Redmine uses a certificate Windows doesn't trust, for example a self-signed one. Install the company root certificate in Windows. |
